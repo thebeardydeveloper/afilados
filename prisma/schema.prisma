@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Core auth
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  name          String?
+  image         String?
+  roleId        String
+  role          Role     @relation(fields: [roleId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  posts         WipPost[]
+  comments      Comment[]
+  likes         Like[]
+}
+
+model Role {
+  id          String  @id @default(cuid())
+  key         String  @unique // 'admin' | 'editor' | 'moderator' | 'user'
+  name        String
+  description String?
+  users       User[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Tokens for email verification and password reset
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+// Steel domain
+model Steel {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  // manufacturer designation (e.g., "CPM S35VN")
+  code         String
+  // common aliases (e.g., "M390/20CV/204P") via separate table
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  compositions Composition[]
+  aliases      SteelAlias[]
+  locales      SteelLocale[]
+  heatTreats   HeatTreat[]
+  sources      SteelSource[]
+}
+
+model SteelLocale {
+  id          String @id @default(cuid())
+  steelId     String
+  locale      String // 'es' | 'en'
+  name        String
+  description String?
+  notes       String?
+  steel       Steel  @relation(fields: [steelId], references: [id], onDelete: Cascade)
+  @@unique([steelId, locale])
+}
+
+model Composition {
+  id        String  @id @default(cuid())
+  steelId   String
+  element   String // e.g., C, Cr, V, Mo, Ni, Mn, Si, N, Co
+  percent   Float
+  steel     Steel   @relation(fields: [steelId], references: [id], onDelete: Cascade)
+  @@index([steelId, element])
+}
+
+model HeatTreat {
+  id         String   @id @default(cuid())
+  steelId    String
+  // Process steps with temps/time (we can normalize more later)
+  austenitizeTempC Int?
+  soakMinutes      Int?
+  quench           String? // e.g., oil/plate/air/salt
+  cryo             String? // e.g., LN2, dry ice, temp/time
+  temperTempC      Int?
+  temperCycles     Int?
+  hardnessHRC      Float?
+  notes            String?
+  steel            Steel   @relation(fields: [steelId], references: [id], onDelete: Cascade)
+  @@index([steelId])
+}
+
+model SteelAlias {
+  id      String @id @default(cuid())
+  steelId String
+  alias   String
+  steel   Steel  @relation(fields: [steelId], references: [id], onDelete: Cascade)
+  @@index([alias])
+}
+
+model SteelSource {
+  id        String   @id @default(cuid())
+  steelId   String
+  url       String
+  title     String?
+  publisher String?
+  steel     Steel    @relation(fields: [steelId], references: [id], onDelete: Cascade)
+}
+
+// WIP posts
+model WipPost {
+  id          String   @id @default(cuid())
+  userId      String
+  steelId     String?
+  title       String
+  description String?
+  images      Json?
+  knifeType   String?
+  progress    String? // textual stage or enum later
+  tags        String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  steel       Steel?   @relation(fields: [steelId], references: [id])
+  comments    Comment[]
+  likes       Like[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      WipPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      WipPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([postId, userId])
+}
+
+// News and Tutorials
+model Article {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  type         String   // 'news' | 'tutorial'
+  status       String   // 'draft' | 'review' | 'published' | 'scheduled'
+  scheduledFor DateTime?
+  createdById  String
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  locales      ArticleLocale[]
+  createdBy    User     @relation("ArticleCreatedBy", fields: [createdById], references: [id])
+  updatedBy    User?    @relation("ArticleUpdatedBy", fields: [updatedById], references: [id])
+}
+
+model ArticleLocale {
+  id        String  @id @default(cuid())
+  articleId String
+  locale    String // 'es' | 'en'
+  title     String
+  body      String // markdown or richtext JSON
+  summary   String?
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  @@unique([articleId, locale])
+}
+
+// Moderation and reporting
+model Report {
+  id        String   @id @default(cuid())
+  target    String   // 'post' | 'comment' | 'article'
+  targetId  String
+  reason    String
+  reporterId String
+  status    String   // 'open' | 'reviewed' | 'closed'
+  createdAt DateTime @default(now())
+}
+
+// Reserved hooks for future favorites/lists (minimal, non-breaking)
+model FavoritePlaceholder {
+  id        String   @id @default(cuid())
+  userId    String
+  steelId   String
+  createdAt DateTime @default(now())
+  @@unique([userId, steelId])
+}

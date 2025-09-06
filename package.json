@@ -1,0 +1,52 @@
+{
+  "name": "afilados-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "prisma:seed": "prisma db seed",
+    "import:steels": "node scripts/import_steels.mjs",
+    "test": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "next-auth": "5.0.0-beta.21",
+    "@prisma/client": "5.18.0",
+    "bcryptjs": "2.4.3",
+    "zod": "3.23.8",
+    "@tanstack/react-query": "5.51.1",
+    "i18next": "23.11.5",
+    "next-intl": "3.15.2",
+    "clsx": "2.1.1",
+    "lucide-react": "0.441.0",
+    "@vercel/analytics": "1.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.5.4",
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.5",
+    "tailwindcss": "3.4.10",
+    "postcss": "8.4.44",
+    "autoprefixer": "10.4.20",
+    "prisma": "5.18.0",
+    "@types/bcryptjs": "2.4.6",
+    "vitest": "2.0.5",
+    "@vitest/ui": "2.0.5",
+    "playwright": "1.47.1",
+    "@types/node": "20.14.12",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0"
+  }
+}

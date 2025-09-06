@@ -1,0 +1,73 @@
+# Dependency directories
+node_modules/
+
+# Next.js
+.next/
+out/
+.next-static/
+.next-turbo/
+
+# Turbo / Vercel
+.turbo/
+.vercel/
+
+# Build outputs
+build/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+
+# Env files (never commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Coverage / test
+coverage/
+.nyc_output/
+
+# Cache
+.cache/
+.next/cache/
+.eslintcache
+stylelintcache
+
+# Prisma
+prisma/*.db
+prisma/*.sqlite
+prisma/migrations/*/steps.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.swp
+
+# Package managers
+.pnp/
+.pnp.cjs
+.pnpm-store/
+
+# Storybook (if used)
+.storybook-out/
+storybook-static/
+
+# SvelteKit/Other framework caches (harmless if not used)
+.svelte-kit/
+
+# Docker
+**/.docker/*
